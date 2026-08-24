@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yuning Zhang, PhD, FHEA — Academic Homepage</title>
+  <meta name="description" content="Academic homepage of Dr Yuning Zhang, a Bayesian statistician and data scientist at the University of Sydney." />
+  <style>
+    :root {
+      --sage:       #c6e2bb;
+      --teal:       #9ed2cc;
+      --periwinkle: #8098c8;
+      --purple:     #735fad;
+      --magenta:    #7e3b86;
+      --dark:       #25103a;
+      --link:       #5a6eaa;
+      --bg-light:   #f0f7ee;
+      --border:     #c0b4dc;
+      --text:       #1e1628;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Georgia, serif; color: var(--text); background: #fafafa; line-height: 1.75; }
+
+    /* ── Header ── */
+    header {
+      position: relative; overflow: hidden;
+      background: #0e0618;
+      min-height: 290px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #shaderCanvas, #mcmcCanvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+    }
+    .header-content {
+      position: relative; z-index: 10;
+      text-align: center; color: white;
+      padding: 48px 20px 36px;
+    }
+    .eyebrow {
+      margin-bottom: 8px; font-family: Arial, sans-serif;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--sage);
+      text-shadow: 0 1px 10px rgba(0,0,0,0.9);
+    }
+    .header-content h1 {
+      font-size: 2rem; margin-bottom: 4px;
+      text-shadow: 0 2px 20px rgba(0,0,0,1), 0 0 40px rgba(0,0,0,0.8);
+    }
+    .header-content p {
+      font-size: 0.97rem; opacity: 0.92;
+      text-shadow: 0 1px 10px rgba(0,0,0,0.9);
+    }
+    .hero-links { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .hero-links a {
+      color: white; text-decoration: none; font-family: Arial, sans-serif;
+      font-size: 0.82rem; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid rgba(198,226,187,0.42); background: rgba(37,16,58,0.44);
+      backdrop-filter: blur(4px); transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    }
+    .hero-links a:hover { border-color: var(--teal); background: rgba(115,95,173,0.52); transform: translateY(-1px); }
+
+    /* ── Nav ── */
+    nav {
+      background: var(--dark);
+      display: flex; justify-content: center; gap: 8px;
+      padding: 10px; position: sticky; top: 0; z-index: 100;
+    }
+    nav a {
+      color: #d4c8f0; text-decoration: none;
+      padding: 6px 16px; border-radius: 4px;
+      font-family: Arial, sans-serif; font-size: 0.88rem;
+      transition: background 0.2s;
+    }
+    nav a:hover { background: rgba(115,95,173,0.45); }
+
+    /* ── Main content ── */
+    main { max-width: 860px; margin: 0 auto; padding: 40px 20px; }
+    section { margin-bottom: 52px; }
+    section h2 {
+      font-size: 1.35rem; color: var(--purple);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 6px; margin-bottom: 20px;
+    }
+    .section-intro { font-family: Arial, sans-serif; font-size: 0.94rem; color: #4d4654; margin: -8px 0 20px; }
+
+    .about-grid { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+    .about-grid > p { flex: 1; min-width: 260px; }
+    .info-box {
+      background: var(--bg-light); border-radius: 8px;
+      padding: 18px 22px; min-width: 220px;
+      font-family: Arial, sans-serif; font-size: 0.9rem;
+      border: 1px solid #d0e8cc;
+    }
+    .info-box h3 { margin-bottom: 10px; font-size: 1rem; color: var(--purple); }
+    .info-box p  { margin-bottom: 6px; }
+    .info-box a { color: var(--link); text-decoration: none; }
+    .info-box a:hover { text-decoration: underline; }
+
+    .stats-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      margin-top: 28px; overflow: hidden; border: 1px solid #d4ceec;
+      border-radius: 8px; background: #d4ceec; font-family: Arial, sans-serif;
+    }
+    .stat { background: white; padding: 16px 14px; text-align: center; }
+    .stat strong { display: block; color: var(--purple); font-size: 1.22rem; line-height: 1.2; }
+    .stat span { display: block; color: #615a68; font-size: 0.76rem; margin-top: 5px; }
+
+    .pub-list { list-style: none; }
+    .pub-list li {
+      padding: 14px 0; border-bottom: 1px solid #e0d8f0;
+      font-family: Arial, sans-serif; font-size: 0.91rem;
+    }
+    .pub-list li:last-child { border-bottom: none; }
+    .pub-list .title { font-weight: bold; color: var(--purple); }
+    .pub-list .venue { color: #555; font-style: italic; }
+    .pub-list a { color: var(--link); font-size: 0.84rem; margin-left: 8px; }
+    .pub-list .badge {
+      display: inline-block; font-size: 0.75rem;
+      background: var(--bg-light); color: var(--purple);
+      border: 1px solid var(--border); border-radius: 3px;
+      padding: 1px 6px; margin-left: 6px; vertical-align: middle;
+    }
+    .pub-links { margin-top: 4px; }
+    .pub-links a { margin-left: 0; margin-right: 12px; text-decoration: none; }
+    .pub-links a:hover { text-decoration: underline; }
+
+    .research-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .card {
+      background: white; border: 1px solid #d4ceec;
+      border-radius: 8px; padding: 20px;
+      font-family: Arial, sans-serif; font-size: 0.9rem;
+      border-top: 3px solid var(--purple);
+    }
+    .card h3 { color: var(--purple); margin-bottom: 8px; font-size: 0.98rem; }
+
+    .evidence-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 24px; }
+    .evidence {
+      border-left: 3px solid var(--teal); background: var(--bg-light);
+      border-radius: 0 8px 8px 0; padding: 16px 18px;
+      font-family: Arial, sans-serif; font-size: 0.88rem;
+    }
+    .evidence strong { display: block; color: var(--purple); margin-bottom: 4px; }
+
+    .engagement-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .engagement-grid h3 { color: var(--purple); margin-bottom: 10px; font: 600 1rem Arial, sans-serif; }
+
+    .awards-list { list-style: none; font-family: Arial, sans-serif; font-size: 0.91rem; }
+    .awards-list li {
+      padding: 8px 0 8px 22px; border-bottom: 1px solid #e8e0f0;
+      position: relative;
+    }
+    .awards-list li::before {
+      content: "★"; position: absolute; left: 0;
+      color: var(--teal); font-size: 0.8rem; top: 10px;
+    }
+    .awards-list li:last-child { border-bottom: none; }
+
+    .teaching-table { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 0.91rem; }
+    .teaching-table th {
+      background: var(--bg-light); color: var(--purple);
+      text-align: left; padding: 10px 12px;
+      border-bottom: 2px solid var(--border);
+      font-weight: 600;
+    }
+    .teaching-table td { padding: 10px 12px; border-bottom: 1px solid #e8e0f0; vertical-align: top; }
+    .teaching-table tr:last-child td { border-bottom: none; }
+    .teaching-table tr:hover td { background: var(--bg-light); }
+    .tag {
+      display: inline-block; font-size: 0.76rem;
+      background: #ede8f8; color: var(--purple);
+      border-radius: 3px; padding: 1px 7px; margin-right: 4px;
+    }
+
+    .contact-grid { display: flex; gap: 40px; flex-wrap: wrap; font-family: Arial, sans-serif; font-size: 0.91rem; }
+    .contact-grid div { min-width: 200px; }
+    .contact-grid h3 { color: var(--purple); margin-bottom: 10px; font-size: 1rem; }
+    .contact-grid p  { margin-bottom: 6px; }
+    .contact-grid a  { color: var(--link); text-decoration: none; }
+    .contact-grid a:hover { text-decoration: underline; }
+
+    footer {
+      text-align: center; padding: 24px;
+      font-family: Arial, sans-serif; font-size: 0.82rem;
+      color: #888; border-top: 1px solid #ddd;
+    }
+
+    @media (max-width: 680px) {
+      header { min-height: 320px; }
+      .header-content h1 { font-size: 1.7rem; }
+      nav { justify-content: flex-start; overflow-x: auto; }
+      nav a { white-space: nowrap; padding: 6px 10px; }
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+      .research-cards, .evidence-grid, .engagement-grid { grid-template-columns: 1fr; }
+      .teaching-table { font-size: 0.84rem; }
+      .teaching-table th, .teaching-table td { padding: 9px 7px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <canvas id="shaderCanvas"></canvas>
+  <canvas id="mcmcCanvas"></canvas>
+  <div class="header-content">
+    <div class="eyebrow">Bayesian statistician · data scientist · educator</div>
+    <h1>Yuning Zhang, PhD, FHEA</h1>
+    <p>Bayesian inference &amp; nonlinear time series &nbsp;·&nbsp; Probabilistic machine learning &nbsp;·&nbsp; University of Sydney</p>
+    <div class="hero-links">
+      <a href="mailto:yuning.zhang@sydney.edu.au">Email</a>
+      <a href="https://orcid.org/0009-0003-4744-9067" target="_blank" rel="noopener">ORCID</a>
+      <a href="Yuning_Zhang_CV.pdf" target="_blank">Download CV</a>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <a href="#about">About</a>
+  <a href="#research">Research</a>
+  <a href="#publications">Publications</a>
+  <a href="#teaching">Teaching</a>
+  <a href="#engagement">Engagement</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<main>
+
+  <section id="about">
+    <h2>About</h2>
+    <div class="about-grid">
+      <p>
+        I am a Bayesian statistician, data scientist and educator at the University of Sydney
+        Business School. My research spans <strong>Bayesian inference</strong>, <strong>nonlinear time
+        series</strong> and <strong>probabilistic machine learning</strong>, with insurance loss reserving
+        as the principal application domain. My PhD, <em>Stochastic Loss Reserving: Statistical and
+        Machine Learning Approaches</em>, developed Bayesian threshold and regime-switching models,
+        a parsimonious dynamic reserving model, and a bidirectional recurrent neural network with
+        mixture-density output. I am a Fellow of the Higher Education Academy and the recipient of
+        the 2025 Business School Students' Choice Award for Teaching.
+      </p>
+      <div class="info-box">
+        <h3>Quick Info</h3>
+        <p>📍 University of Sydney Business School<br>Sydney, NSW, Australia</p>
+        <p>📧 <a href="mailto:yuning.zhang@sydney.edu.au">yuning.zhang@sydney.edu.au</a></p>
+        <p>🎓 PhD in Business Analytics, conferred 2026</p>
+        <p>🔗 <a href="https://orcid.org/0009-0003-4744-9067" target="_blank" rel="noopener">ORCID 0009-0003-4744-9067</a></p>
+        <p>📚 Unit Coordinator, QBUS6810<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Statistical Learning and Data Mining</p>
+      </div>
+    </div>
+    <div class="stats-strip" aria-label="Selected career highlights">
+      <div class="stat"><strong>7 years</strong><span>university teaching</span></div>
+      <div class="stat"><strong>431</strong><span>students coordinated in BUSS6002</span></div>
+      <div class="stat"><strong>86–89%</strong><span>lecture-survey agreement</span></div>
+      <div class="stat"><strong>4,000+</strong><span>views of technical learning notes</span></div>
+    </div>
+  </section>
+
+  <section id="research">
+    <h2>Research Interests</h2>
+    <div class="research-cards">
+      <div class="card">
+        <h3>Bayesian Inference</h3>
+        <p>MCMC, posterior computation, threshold uncertainty, posterior consistency, simulation and predictive calibration.</p>
+      </div>
+      <div class="card">
+        <h3>Nonlinear Time Series</h3>
+        <p>Threshold, regime-switching and self-exciting models for structured time series and two-dimensional reserving data.</p>
+      </div>
+      <div class="card">
+        <h3>Probabilistic Machine Learning</h3>
+        <p>Recurrent neural networks, mixture-density outputs and distributional forecasting with calibrated uncertainty.</p>
+      </div>
+      <div class="card">
+        <h3>Insurance Loss Reserving</h3>
+        <p>Statistical and machine-learning approaches to reserve prediction, uncertainty quantification and actuarial risk analytics.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="publications">
+    <h2>Publications &amp; Working Papers</h2>
+    <p class="section-intro">Peer-reviewed research and completed manuscripts approaching submission.</p>
+    <ul class="pub-list">
+      <li>
+        <div class="title">Probabilistic Loss Reserving Prediction via Denoising Diffusion Model</div>
+        <div>Shiying Gao*, <strong>Yuning Zhang*</strong>, Ruikun Li, S. T. Boris Choy and Junbin Gao</div>
+        <div class="venue">Insurance: Mathematics and Economics, 127 (2026), article 103208 · ABDC A* · *Equal-contribution co-first authors</div>
+        <div class="pub-links">
+          <a href="https://doi.org/10.1016/j.insmatheco.2025.103208" target="_blank" rel="noopener">DOI ↗</a>
+        </div>
+      </li>
+      <li>
+        <div class="title">Bayesian BiSETAR Models for Loss Reserving with Threshold Uncertainty <span class="badge">Completed manuscript</span></div>
+        <div><strong>Yuning Zhang</strong>, Wilson Ye Chen, S. T. Boris Choy and Tak Kuen Siu</div>
+        <div class="venue">Bayesian formulation, posterior-consistency results, two posterior samplers and three empirical applications</div>
+      </li>
+      <li>
+        <div class="title">A Parsimonious Model for Dynamic Loss Reserving <span class="badge">Completed manuscript</span></div>
+        <div><strong>Yuning Zhang</strong>, Wilson Ye Chen and Richard Gerlach</div>
+        <div class="venue">A fixed-parameter model combining row, column, interaction and smooth-growth effects</div>
+      </li>
+      <li>
+        <div class="title">Stochastic Loss Reserve Modelling with a Bi-Directional Long Short-Term Memory Model <span class="badge">Completed manuscript</span></div>
+        <div>Co-authored research led experimentally by <strong>Yuning Zhang</strong></div>
+        <div class="venue">A two-dimensional bidirectional recurrent network with mixture-density output</div>
+      </li>
+    </ul>
+
+    <h3 style="margin-top:24px;margin-bottom:12px;font-family:Arial,sans-serif;font-size:1rem;color:var(--purple);">Conference Presentations</h3>
+    <ul class="pub-list">
+      <li>
+        <div class="title">Bayesian Bi-Directional Self-Exciting Threshold Autoregressive Models for Loss Reserving</div>
+        <div class="venue">EcoSta 2024 — 7th International Conference on Econometrics and Statistics</div>
+      </li>
+      <li>
+        <div class="title">Stochastic Loss Reserving with Long Short-Term Memory</div>
+        <div class="venue">EcoSta 2023</div>
+      </li>
+      <li>
+        <div class="title">Stochastic Loss Reserving with a Special Bi-Directional Recurrent Neural Network Algorithm</div>
+        <div class="venue">CAS / AFIR-ERM / ASTIN Actuarial Colloquia 2022</div>
+      </li>
+    </ul>
+  </section>
+
+  <section id="teaching">
+    <h2>Teaching</h2>
+    <p class="section-intro">Seven years of undergraduate and postgraduate teaching in statistics, machine learning, forecasting, data science and visual analytics.</p>
+    <table class="teaching-table">
+      <thead>
+        <tr><th>Unit</th><th>Title</th><th>Role</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>QBUS6810</strong></td>
+          <td>Statistical Learning and Data Mining</td>
+          <td><span class="tag">Unit Coordinator</span> Semester 2, 2026</td>
+        </tr>
+        <tr>
+          <td><strong>BUSS6002</strong></td>
+          <td>Data Science in Business</td>
+          <td><span class="tag">Unit Coordinator</span> Semester 1, 2026<br><span class="tag">Head Tutor</span> 2024–2026</td>
+        </tr>
+        <tr>
+          <td><strong>QBUS6860</strong></td>
+          <td>Visual Data Analytics</td>
+          <td><span class="tag">Head Tutor</span> 2023–2025</td>
+        </tr>
+        <tr>
+          <td><strong>QBUS1040</strong></td>
+          <td>Foundations of Business Analytics</td>
+          <td><span class="tag">Tutor</span></td>
+        </tr>
+        <tr>
+          <td><strong>QBUS6830</strong></td>
+          <td>Financial Time Series and Forecasting</td>
+          <td><span class="tag">Tutor</span> Semester 2, 2026</td>
+        </tr>
+        <tr>
+          <td><strong>BUSS1020</strong></td>
+          <td>Quantitative Business Analysis</td>
+          <td><span class="tag">Tutor</span></td>
+        </tr>
+        <tr>
+          <td><strong>QBUS5001</strong></td>
+          <td>Foundation in Data Analytics for Business</td>
+          <td><span class="tag">Tutor</span></td>
+        </tr>
+        <tr>
+          <td><strong>QBUS5002</strong></td>
+          <td>Quantitative Methods for Accounting</td>
+          <td><span class="tag">Tutor</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="evidence-grid">
+      <div class="evidence"><strong>Learning design at scale</strong>Coordinated BUSS6002 for 431 students and a teaching team of more than 20, with responsibility for curriculum, assessment, staffing, quality assurance and student communication.</div>
+      <div class="evidence"><strong>Active and inclusive learning</strong>Designed hybrid lectures around organisational decisions, live polling, handwritten statistical reasoning, live Python and explicit interpretation of assumptions.</div>
+      <div class="evidence"><strong>Technical resource design</strong>Created self-paced Python notes for QBUS6860 that moved explanation and debugging beyond the one-hour tutorial; the resources received more than 4,000 LMS views.</div>
+      <div class="evidence"><strong>Curriculum development</strong>Redesigned a co-curricular Python workshop in browser-based Ed Lessons using scaffolded activities, starter code and automatic feedback.</div>
+    </div>
+
+    <h3 style="margin-top:28px;margin-bottom:12px;font-family:Arial,sans-serif;font-size:1rem;color:var(--purple);">Teaching Awards</h3>
+    <ul class="awards-list">
+      <li>Fellow of the Higher Education Academy (FHEA); previously Associate Fellow (AFHEA)</li>
+      <li>2025 Students' Choice Award for Teaching — Business School (awarded to one staff member across the School)</li>
+      <li>2022 Dean's Award for Feedback for Teaching — Business School</li>
+    </ul>
+  </section>
+
+  <section id="engagement">
+    <h2>Research Community &amp; Engagement</h2>
+    <div class="engagement-grid">
+      <div>
+        <h3>Research community</h3>
+        <ul class="awards-list">
+          <li>Finalist, University of Sydney Business Analytics PhD Symposium, 2024</li>
+          <li>Presenter and Session Chair, EcoSta 2024; presenter at EcoSta 2023 and international actuarial colloquia</li>
+          <li>Organising Committee, 2024 Time Series and Forecasting Symposium</li>
+          <li>Led a weekly doctoral reading group and supported junior HDR proposal-defence rehearsals</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Service and widening participation</h3>
+        <ul class="awards-list">
+          <li>Program Level Assessment and Curriculum Mapping Analyst across 24 degrees, 2025</li>
+          <li>Co-applicant on a successful $5,000 Peer Learning Group grant, 2022</li>
+          <li>Education Officer and Education Committee Chair, SUPRA, 2022–2023</li>
+          <li>Volunteer Tutor, Girls' Programming Network, 2024 and 2026</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <div class="contact-grid">
+      <div>
+        <h3>Address</h3>
+        <p>University of Sydney Business School</p>
+        <p>The University of Sydney</p>
+        <p>Sydney, NSW 2006, Australia</p>
+      </div>
+      <div>
+        <h3>Email</h3>
+        <p>📧 <a href="mailto:yuning.zhang@sydney.edu.au">yuning.zhang@sydney.edu.au</a></p>
+        <p>Available by appointment.</p>
+      </div>
+      <div>
+        <h3>Links</h3>
+        <p><a href="https://orcid.org/0009-0003-4744-9067" target="_blank" rel="noopener">ORCID profile ↗</a></p>
+        <p><a href="Yuning_Zhang_CV.pdf" target="_blank">CV (PDF) ↗</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  &copy; 2026 Yuning Zhang &nbsp;·&nbsp; Bayesian statistics, data science and education &nbsp;·&nbsp; Sydney, Australia
+</footer>
+
+<script>
+(function () {
+  // ── Canvas sizing ────────────────────────────────────────────────────────
+  const header   = document.querySelector('header');
+  const shaderEl = document.getElementById('shaderCanvas');
+  const mcmcEl   = document.getElementById('mcmcCanvas');
+
+  function resize() {
+    const w = header.offsetWidth, h = header.offsetHeight;
+    shaderEl.width = mcmcEl.width  = w;
+    shaderEl.height = mcmcEl.height = h;
+  }
+  resize();
+  window.addEventListener('resize', () => { resize(); initMCMC(); });
+
+  // ── WebGL: Bayesian posterior density heatmap ────────────────────────────
+  //
+  // Renders a 3-component Gaussian mixture as a smooth density landscape.
+  // Color ramp follows the user's palette: dark → purple → teal → sage.
+  // Contour lines at regular density levels evoke the classic posterior plot.
+  //
+  const gl = shaderEl.getContext('webgl') || shaderEl.getContext('experimental-webgl');
+  let renderShader = () => {};
+
+  if (gl) {
+    const VS = `attribute vec2 p; void main(){ gl_Position=vec4(p,0,1); }`;
+
+    // Posterior density: mixture of 3 Gaussians in UV space.
+    // Palette (sampled from user's image):
+    //   dark  : #0e0618   teal   : #9ed2cc
+    //   purple: #735fad   sage   : #c6e2bb
+    //   dim-p : #3a1a58
+    const FS = `
+      precision highp float;
+      uniform float T;
+      uniform vec2  R;
+
+      float g(vec2 uv, vec2 mu, vec2 sig) {
+        vec2 d = (uv - mu) / sig;
+        return exp(-0.5 * dot(d, d));
+      }
+
+      void main() {
+        vec2 uv = gl_FragCoord.xy / R;
+
+        // Three posterior modes — positioned to frame the header text
+        float t  = T * 0.12;
+        float b1 = 0.007 * sin(t * 0.9);
+        float b2 = 0.007 * cos(t * 1.1);
+        float d  = 0.40 * g(uv, vec2(0.18 + b1, 0.42), vec2(0.11, 0.16))
+                 + 0.35 * g(uv, vec2(0.80 + b2, 0.50), vec2(0.10, 0.15))
+                 + 0.25 * g(uv, vec2(0.52, 0.80 + b1), vec2(0.09, 0.13));
+
+        // Normalise to [0,1]
+        float f = clamp(d * 2.6, 0.0, 1.0);
+
+        // Colour ramp: dark → dim-purple → purple → teal → sage
+        vec3 col = vec3(0.055, 0.024, 0.094);
+        col = mix(col, vec3(0.228, 0.102, 0.345), smoothstep(0.04, 0.22, f));
+        col = mix(col, vec3(0.451, 0.373, 0.678), smoothstep(0.18, 0.52, f));
+        col = mix(col, vec3(0.620, 0.824, 0.800), smoothstep(0.46, 0.78, f));
+        col = mix(col, vec3(0.776, 0.886, 0.733), smoothstep(0.72, 0.95, f));
+        col *= 0.78 + 0.30 * f;
+
+        // Contour iso-lines (7 levels)
+        float band  = fract(f * 7.0);
+        float cLine = smoothstep(0.07, 0.0, min(band, 1.0 - band))
+                    * smoothstep(0.04, 0.14, f);
+        col = mix(col, vec3(0.90, 0.95, 0.98), cLine * 0.45);
+
+        // Subtle noise shimmer to feel alive
+        float shimmer = 0.018 * sin(uv.x * 60.0 + T * 1.5)
+                              * sin(uv.y * 45.0 - T * 1.2);
+        col += shimmer * vec3(0.5, 0.7, 0.65);
+
+        // Vignette
+        vec2 vig = uv - 0.5;
+        col *= 1.0 - dot(vig * 1.6, vig * 1.6);
+
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+      }
+    `;
+
+    function mkShader(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      return s;
+    }
+    const prog = gl.createProgram();
+    gl.attachShader(prog, mkShader(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog); gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    const uT = gl.getUniformLocation(prog, 'T');
+    const uR = gl.getUniformLocation(prog, 'R');
+
+    renderShader = (ms) => {
+      gl.viewport(0, 0, shaderEl.width, shaderEl.height);
+      gl.uniform1f(uT, ms * 0.001);
+      gl.uniform2f(uR, shaderEl.width, shaderEl.height);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+  }
+
+  // ── MCMC overlay (Canvas 2D) ─────────────────────────────────────────────
+  //
+  // Three Metropolis–Hastings chains exploring the same Gaussian mixture.
+  // Each chain leaves a fading trail; current sample glows.
+  // "Observed data" plotted as small cross markers.
+  //
+  const ctx = mcmcEl.getContext('2d');
+
+  // Posterior: MUST match the shader's parameters exactly
+  const MODES = [
+    { mx: 0.18, my: 0.42, sx: 0.11, sy: 0.16, w: 0.40 },
+    { mx: 0.80, my: 0.50, sx: 0.10, sy: 0.15, w: 0.35 },
+    { mx: 0.52, my: 0.80, sx: 0.09, sy: 0.13, w: 0.25 },
+  ];
+
+  function logTarget(x, y) {
+    let d = 0;
+    MODES.forEach(m => {
+      d += m.w * Math.exp(-0.5 * ((x-m.mx)**2/m.sx**2 + (y-m.my)**2/m.sy**2));
+    });
+    return Math.log(d + 1e-300);
+  }
+
+  // Synthetic "observed data" — concentrated near the modes
+  const OBS = [
+    {x:0.14,y:0.38},{x:0.20,y:0.45},{x:0.17,y:0.50},{x:0.22,y:0.36},
+    {x:0.78,y:0.47},{x:0.83,y:0.54},{x:0.76,y:0.56},
+    {x:0.50,y:0.77},{x:0.55,y:0.83},
+  ];
+
+  // Three chains: colors from the palette
+  let chains = [];
+
+  function initMCMC() {
+    chains = [
+      { x: 0.12, y: 0.35, step: 0.055, color: '#9ed2cc', trail: [], maxT: 90 },  // teal
+      { x: 0.85, y: 0.45, step: 0.055, color: '#8098c8', trail: [], maxT: 90 },  // periwinkle
+      { x: 0.50, y: 0.85, step: 0.050, color: '#c6e2bb', trail: [], maxT: 90 },  // sage
+    ];
+    chains.forEach(c => { for (let i=0; i<30; i++) mcmcStep(c); });
+  }
+
+  function mcmcStep(chain) {
+    const propX = chain.x + (Math.random() - 0.5) * chain.step;
+    const propY = chain.y + (Math.random() - 0.5) * chain.step;
+    if (propX < 0 || propX > 1 || propY < 0 || propY > 1) return;
+    const logA = logTarget(propX, propY) - logTarget(chain.x, chain.y);
+    if (Math.log(Math.random()) < logA) { chain.x = propX; chain.y = propY; }
+    chain.trail.push({ x: chain.x, y: chain.y });
+    if (chain.trail.length > chain.maxT) chain.trail.shift();
+  }
+
+  function hex2rgb(h) {
+    return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+  }
+
+  function drawMCMC() {
+    const W = mcmcEl.width, H = mcmcEl.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // ── Observed data points ──
+    OBS.forEach(o => {
+      const px = o.x * W, py = (1 - o.y) * H;
+      const r = 4.5;
+      ctx.strokeStyle = 'rgba(255,255,255,0.70)';
+      ctx.lineWidth = 1.5;
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = 'rgba(255,255,255,0.5)';
+      ctx.beginPath(); ctx.moveTo(px-r, py); ctx.lineTo(px+r, py); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px, py-r); ctx.lineTo(px, py+r); ctx.stroke();
+      ctx.shadowBlur = 0;
+    });
+
+    // ── MCMC chains ──
+    chains.forEach(chain => {
+      if (chain.trail.length < 2) return;
+      const rgb = hex2rgb(chain.color);
+
+      // Trail as a polyline with fading alpha
+      for (let i = 1; i < chain.trail.length; i++) {
+        const a  = chain.trail[i - 1];
+        const b  = chain.trail[i];
+        const t  = i / chain.trail.length;  // 0=oldest, 1=newest
+        const px1 = a.x * W, py1 = (1 - a.y) * H;
+        const px2 = b.x * W, py2 = (1 - b.y) * H;
+
+        ctx.beginPath();
+        ctx.moveTo(px1, py1);
+        ctx.lineTo(px2, py2);
+        ctx.strokeStyle = `rgba(${rgb},${(t * 0.55).toFixed(2)})`;
+        ctx.lineWidth   = 0.9 + t * 0.8;
+        ctx.stroke();
+      }
+
+      // Sample dots along the trail
+      chain.trail.forEach((pt, i) => {
+        const t  = i / chain.trail.length;
+        if (t < 0.3) return;  // only show recent portion
+        const px = pt.x * W, py = (1 - pt.y) * H;
+        const r  = 1.5 + t * 1.5;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb},${(t * 0.7).toFixed(2)})`;
+        ctx.shadowBlur  = t > 0.8 ? 8 : 0;
+        ctx.shadowColor = chain.color;
+        ctx.fill();
+        ctx.shadowBlur  = 0;
+      });
+
+      // Current position: bright glowing dot
+      const cx = chain.x * W, cy = (1 - chain.y) * H;
+      const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, 14);
+      grd.addColorStop(0, `rgba(${rgb},0.50)`);
+      grd.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI*2);
+      ctx.fillStyle = grd; ctx.fill();
+
+      ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI*2);
+      ctx.fillStyle   = chain.color;
+      ctx.shadowBlur  = 18;
+      ctx.shadowColor = chain.color;
+      ctx.fill();
+      ctx.shadowBlur  = 0;
+    });
+
+    // ── Subtle Bayesian notation (very faint, bottom-right corner) ──
+    ctx.font      = 'italic 13px Georgia';
+    ctx.fillStyle = 'rgba(198,226,187,0.22)';
+    ctx.textAlign = 'right';
+    ctx.fillText('P(θ | y) ∝ L(y | θ) · π(θ)', W - 14, H - 10);
+  }
+
+  initMCMC();
+
+  // ── Animation loop ───────────────────────────────────────────────────────
+  let frame = 0;
+  function loop(ms) {
+    frame++;
+    // MCMC: one step per chain per frame (≈60 steps/s at 60 fps)
+    if (frame % 1 === 0) chains.forEach(c => mcmcStep(c));
+
+    renderShader(ms);
+    drawMCMC();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
